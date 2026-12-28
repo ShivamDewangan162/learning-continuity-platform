@@ -1,6 +1,6 @@
 
 
-\# Learning Continuity \& Reliability Platform
+# Learning Continuity \& Reliability Platform
 
 
 
@@ -8,7 +8,7 @@ An independent product prototype exploring how EdTech platforms can help student
 
 
 
-\## 1. Product Context
+## 1. Product Context
 
 
 
@@ -28,7 +28,7 @@ This project translates those observations into a focused product hypothesis and
 
 
 
-\## 2. Problem Statement
+## 2. Problem Statement
 
 
 
@@ -46,7 +46,7 @@ When a student's recorded lecture fails to play or download:
 
 
 
-\## 3. Product Hypothesis
+## 3. Product Hypothesis
 
 
 
@@ -54,7 +54,7 @@ If students can report an interruption, receive contextual recovery guidance, co
 
 
 
-\## 4. Target Users
+## 4. Target Users
 
 
 
@@ -77,8 +77,21 @@ If students can report an interruption, receive contextual recovery guidance, co
 \- Tracks ticket status and resolution notes.
 
 
+## 5. Product Screenshots
 
-\## 5. Product Workflow
+### Student Portal
+![Student Portal](screenshots/student-portal.png)
+
+### Diagnostic Result
+![Diagnostic Result](screenshots/diagnostic-result.png)
+
+### Support Dashboard
+![Support Dashboard](screenshots/support-dashboard.png)
+
+### Resolved Support Ticket
+![Resolved Support Ticket](screenshots/resolved-ticket.png)
+
+## 6. Product Workflow
 
 
 
@@ -98,11 +111,11 @@ If students can report an interruption, receive contextual recovery guidance, co
 
 
 
-\## 6. Key Features
+## 6. Key Features
 
 
 
-\### Student Portal
+### Student Portal
 
 \- Playback and download issue reporting.
 
@@ -118,7 +131,7 @@ If students can report an interruption, receive contextual recovery guidance, co
 
 
 
-\### Support Dashboard
+### Support Dashboard
 
 \- Overview of reported, recovered, and escalated issues.
 
@@ -132,7 +145,7 @@ If students can report an interruption, receive contextual recovery guidance, co
 
 
 
-\## 7. Product Metrics
+## 7. Product Metrics
 
 
 
@@ -168,7 +181,7 @@ These are proposed product metrics. The prototype does not establish actual cust
 
 
 
-\## 8. Product Decisions and Prioritisation
+## 8. Product Decisions and Prioritisation
 
 
 
@@ -208,7 +221,7 @@ Excluded from this prototype:
 
 
 
-\## 9. Technology Stack
+## 9. Technology Stack
 
 
 
@@ -228,7 +241,7 @@ The application uses Streamlit for the user interface, SQLite for persistence, a
 
 
 
-\## 10. Testing
+## 10. Testing
 
 
 
@@ -258,7 +271,7 @@ Manual workflow checks covered student recovery, playback and download escalatio
 
 
 
-\## 11. Limitations
+## 11. Limitations
 
 
 
@@ -274,7 +287,7 @@ Manual workflow checks covered student recovery, playback and download escalatio
 
 
 
-\## 12. Running Locally
+## 12. Running Locally
 
 
 
@@ -332,7 +345,7 @@ The local SQLite database is created automatically when the application starts.
 
 
 
-\## 13. Project Objective
+## 13. Project Objective
 
 
 
