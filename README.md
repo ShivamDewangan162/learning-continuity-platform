@@ -68,7 +68,7 @@ If students can report an interruption, receive contextual recovery guidance, co
 
 
 
-\*\*Secondary user — Support Executive\*\*
+**Secondary user — Support Executive**
 
 \- Reviews unresolved student issues.
 
