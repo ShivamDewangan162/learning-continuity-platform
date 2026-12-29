@@ -25,14 +25,6 @@ flowchart TD
     I --> J[Ticket resolved and case closed]
 ```
 
-    
-1. Students report a playback or download issue.
-2. The app collects relevant details such as student ID, course, lecture and device information.
-3. A rule-based diagnostic engine identifies the likely failure category.
-4. Students receive a guided recovery recommendation based on the reported issue and diagnostic results.
-5. If the issue persists, it is escalated to the support dashboard along with diagnostic details.
-6. Support teams can review escalated cases, track their status and record resolution details.
-
 ## Key Features
 
 - Student portal for reporting issues and following recovery steps.
