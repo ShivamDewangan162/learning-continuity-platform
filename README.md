@@ -15,13 +15,15 @@ I built this prototype to make that recovery process simpler.
 flowchart TD
     A["Student reports an issue"] --> B["Issue details captured"]
     B --> C["Rule-based diagnostic engine"]
-    C --> D["Recovery recommendation"]
+    C --> D["Guided recovery recommendation"]
     D --> E{"Issue resolved?"}
+
     E -->|Yes| F["Learning access restored"]
     E -->|No| G["Escalate to support"]
+
     G --> H["Support dashboard"]
     H --> I["Track ticket and record resolution"]
-    I --> J["Issue resolved and case closed"]
+    I --> J["Ticket resolved and case closed"]
     
 1. Students report a playback or download issue.
 2. The app collects relevant details such as student ID, course, lecture and device information.
