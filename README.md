@@ -1,6 +1,6 @@
 # Learning Continuity & Reliability Platform
 
-[Live Demo](https://learning-continuity-platform2026.streamlit.app/) | [GitHub Repository](https://github.com/ShivamDewangan162/learning-continuity-platform)
+[Live Demo](https://learning-continuity-platform2026.streamlit.app/) 
 
 An independent EdTech prototype that helps students recover from recorded lecture playback and download issues while enabling support teams to manage escalations.
 
