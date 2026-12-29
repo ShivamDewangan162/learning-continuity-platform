@@ -18,26 +18,115 @@ st.set_page_config(
 
 initialize_database()
 
-st.title("Learning Continuity & Reliability Platform")
-st.caption("Helping students recover access to learning content")
+# Front-end Design
 
+st.markdown("""
 
+<style>
+    .stApp {
+        background: linear-gradient(135deg, #0B1424, #101F35);
+        color: #E6EDF7;
+    }
+
+    h1, h2, h3 {
+        color: #F1F6FF;
+    }
+
+    p, label, .stMarkdown {
+        color: #C7D5E8;
+    }
+
+    div.stButton > button {
+        background-color: #17263B;
+        color: #E6EDF7;
+        border: 1px solid #294666;
+        border-radius: 10px;
+        min-height: 45px;
+        font-weight: 600;
+    }
+
+    div.stButton > button[kind="primary"] {
+        background-color: #2563A6;
+        color: white;
+        border: 1px solid #4DA3FF;
+    }
+
+    div.stButton > button:hover {
+        border-color: #4DA3FF;
+        color: white;
+    }
+
+    [data-testid="stForm"] {
+        background-color: #17263B;
+        padding: 22px;
+        border-radius: 14px;
+        border: 1px solid #294666;
+    }
+
+    [data-testid="stMetric"] {
+        background-color: #17263B;
+        padding: 16px;
+        border-radius: 12px;
+        border: 1px solid #294666;
+    }
+
+    /* Use available horizontal space */
+.block-container {
+    max-width: 1500px;
+    padding-top: 2rem;
+    padding-left: 3rem;
+    padding-right: 3rem;
+}
+
+/* Make forms and content use available width */
+[data-testid="stForm"],
+[data-testid="stDataFrame"],
+[data-testid="stTable"] {
+    width: 100%;
+}
+
+/* Improve column spacing */
+[data-testid="stHorizontalBlock"] {
+    gap: 1.5rem;
+}
+</style>
+""", unsafe_allow_html=True)
 # --------------------------------------------------
 # 2. SIDEBAR NAVIGATION
 # --------------------------------------------------
 
-st.sidebar.title("Learning Continuity")
-st.sidebar.caption("Student Support System")
+st.title("Learning Continuity Platform")
+st.caption("Learning access and support management")
 
-page = st.sidebar.radio(
-    "Navigate",
-    ["Student Portal", "Support Dashboard"]
-)
+if "page" not in st.session_state:
+    st.session_state.page = "Student Portal"
 
+col1, col2 = st.columns(2)
+
+with col1:
+    if st.button(
+        "🎓 Student Portal",
+        use_container_width=True,
+        type="primary" if st.session_state.page == "Student Portal" else "secondary"
+    ):
+        st.session_state.page = "Student Portal"
+
+with col2:
+    if st.button(
+        "🎧 Support Dashboard",
+        use_container_width=True,
+        type="primary" if st.session_state.page == "Support Dashboard" else "secondary"
+    ):
+        st.session_state.page = "Support Dashboard"
+
+page = st.session_state.page
+
+st.divider()
 
 # --------------------------------------------------
 # 3. STUDENT PORTAL
 # --------------------------------------------------
+submitted = False
 
 if page == "Student Portal":
 
@@ -78,357 +167,300 @@ if page == "Student Portal":
     # ----------------------------------------------
 
     with st.form("issue_form"):
+        
+        col1, col2 = st.columns(2, gap="large")
 
-        st.subheader("1. Course Information")
+    # LEFT COLUMN — COURSE INFORMATION
+        with col1:
+            st.subheader("1. Course Information")
 
-        student_id = st.text_input(
-            "Student ID",
-            value="STU001"
-        )
+            student_id = st.text_input(
+                "Student ID",
+                value="STU001"
+            )
 
-        course_id = st.text_input(
-            "Course ID",
-            value="CAT2027"
-        )
+            course_id = st.text_input(
+                "Course ID",
+                value="CAT2027"
+            )
 
-        lecture_id = st.text_input(
-            "Lecture ID",
-            value="LECT001"
-        )
+            lecture_id = st.text_input(
+                "Lecture ID",
+                value="LECT001"
+            )
 
-        issue_options = {
-            "Video is not playing": "playback",
-            "Video keeps buffering": "playback",
-            "Download failed": "download",
-            "Downloaded lecture is not opening": "download",
-            "Audio or video quality issue": "playback",
-            "Other": "other"
-        }
+    # RIGHT COLUMN — DEVICE INFORMATION
+        with col2:
+            st.subheader("2. Device Information")
 
-        issue_description = st.selectbox(
-            "What went wrong?",
-            list(issue_options.keys())
-        )
+            device = st.selectbox(
+                "Device platform",
+                ["Android", "iOS", "Windows", "macOS", "Other"]
+            )
 
-        issue_type = issue_options[issue_description]
+            issue_options = {
+                "Video is not playing": "playback",
+                "Video keeps buffering": "playback",
+                "Download failed": "download",
+                "Downloaded lecture is not opening": "download",
+                "Audio or video quality issue": "playback",
+                "Other": "other"
+            }
+
+            issue_description = st.selectbox(
+                "What went wrong?",
+                list(issue_options.keys())
+            )
+
+            issue_type = issue_options[issue_description]
+
+    # FULL WIDTH — ADDITIONAL DETAILS
+        st.divider()
+
+        st.subheader("3. Issue Description")
 
         description = st.text_area(
-            "Additional details (optional)"
-        )
-
-        st.subheader("2. Device Information")
-
-        device = st.selectbox(
-            "Device platform",
-            ["Android", "iOS", "Windows", "macOS", "Other"]
+            "Additional details (optional)",
+            placeholder="Describe what happened while accessing the lecture...",
+            height=100
         )
 
         submitted = st.form_submit_button(
             "Submit Issue & Run Diagnostics",
-            type="primary"
+            type="primary",
+            use_container_width=True
         )
 
-    # ----------------------------------------------
-    # PROCESS SUBMISSION
-    # ----------------------------------------------
-    if submitted:
 
-        if (
-            not student_id.strip()
-            or not course_id.strip()
-            or not lecture_id.strip()
-        ):
-            st.error(
-                "Student ID, Course ID and Lecture ID are required."
-            )
+# ----------------------------------------------
+# PROCESS SUBMISSION
+# ----------------------------------------------
+if submitted:
 
-        else:
+    if (
+        not student_id.strip()
+        or not course_id.strip()
+        or not lecture_id.strip()
+    ):
+        st.error(
+            "Student ID, Course ID and Lecture ID are required."
+        )
 
-            # Simulated diagnostic signals for this prototype.
-            # These are not collected from the student's device.
-            diagnostic_input = {
-                "storage_low": False,
-                "network_stable": True,
-                "app_version": "1.0.0",
-                "minimum_app_version": "1.0.0",
-                "download_complete": issue_type != "download"
-            }
+    else:
 
-            result = diagnose_issue(
-                 issue_type,
-                diagnostic_input,
-                issue_description
-            )
-            conn = get_connection()
+        # Simulated diagnostic signals for this prototype.
+        # These are not collected from the student's device.
+        diagnostic_input = {
+            "storage_low": False,
+            "network_stable": True,
+            "app_version": "1.0.0",
+            "minimum_app_version": "1.0.0",
+            "download_complete": issue_type != "download"
+        }
 
-            try:
-                cursor = conn.cursor()
+        result = diagnose_issue(
+            issue_type,
+            diagnostic_input,
+            issue_description
+        )
 
-                cursor.execute("""
-                    INSERT INTO issues (
-                        student_id,
-                        course_id,
-                        lecture_id,
-                        issue_type,
-                        description
-                    )
-                    VALUES (?, ?, ?, ?, ?)
-                """, (
-                    student_id.strip(),
-                    course_id.strip(),
-                    lecture_id.strip(),
+        conn = get_connection()
+
+        try:
+            cursor = conn.cursor()
+
+            cursor.execute("""
+                INSERT INTO issues (
+                    student_id,
+                    course_id,
+                    lecture_id,
                     issue_type,
-                    f"{issue_description}. {description.strip()}".strip()
-                ))
+                    description
+                )
+                VALUES (?, ?, ?, ?, ?)
+            """, (
+                student_id.strip(),
+                course_id.strip(),
+                lecture_id.strip(),
+                issue_type,
+                f"{issue_description}. {description.strip()}".strip()
+            ))
 
-                issue_id = cursor.lastrowid
+            issue_id = cursor.lastrowid
 
-                cursor.execute("""
-                    INSERT INTO diagnostics (
-                        issue_id,
-                        device,
-                        os_version,
-                        app_version,
-                        network_type,
-                        failure_category
-                    )
-                    VALUES (?, ?, ?, ?, ?, ?)
-                """, (
+            cursor.execute("""
+                INSERT INTO diagnostics (
                     issue_id,
                     device,
-                    "Not captured",
-                    "Not captured",
-                    "Not captured",
-                    result["failure_category"]
-                ))
+                    os_version,
+                    app_version,
+                    network_type,
+                    failure_category
+                )
+                VALUES (?, ?, ?, ?, ?, ?)
+            """, (
+                issue_id,
+                device,
+                "Not captured",
+                "Not captured",
+                "Not captured",
+                result["failure_category"]
+            ))
 
-                cursor.execute("""
-                    INSERT INTO recovery_attempts (
-                        issue_id,
-                        recommended_action,
-                        outcome
-                    )
-                    VALUES (?, ?, ?)
-                """, (
+            cursor.execute("""
+                INSERT INTO recovery_attempts (
                     issue_id,
-                    result["recommended_action"],
-                    "recommended"
-                ))
+                    recommended_action,
+                    outcome
+                )
+                VALUES (?, ?, ?)
+            """, (
+                issue_id,
+                result["recommended_action"],
+                "recommended"
+            ))
 
+            conn.commit()
+
+            st.session_state.active_issue_id = issue_id
+            st.session_state.diagnostic_result = result
+            st.session_state.issue_reported = True
+
+            st.session_state.pop(
+                "escalation_confirmation", None
+            )
+            st.session_state.pop(
+                "recovery_confirmation", None
+            )
+
+        except Exception as e:
+            conn.rollback()
+            st.error(f"Unable to save issue: {e}")
+
+        finally:
+            conn.close()
+
+# ----------------------------------------------
+# DISPLAY DIAGNOSTIC RESULT
+# ----------------------------------------------
+
+if page == "Student Portal" and st.session_state.get("issue_reported", False):
+
+    result = st.session_state.diagnostic_result
+
+    st.divider()
+    st.subheader("3. Diagnostic Results")
+
+    st.success("Your issue has been successfully analysed.")
+
+    st.markdown("### Identified Issue")
+    category = result["failure_category"]
+
+    if category == "unclassified_failure":
+        st.write("Playback issue — cause not determined")
+    else:
+        st.write(category.replace("_", " ").title())
+
+    st.markdown("### Recommended Recovery Action")
+    st.info(result["recommended_action"])
+
+    st.markdown("### Was your issue resolved?")
+
+    recovery_confirmation = st.radio(
+        "Please confirm:",
+        ["Yes, the issue is resolved", "No, I still need help"],
+        key="recovery_confirmation"
+    )
+
+    if st.button("Confirm Recovery Status", type="primary"):
+
+        if recovery_confirmation == "Yes, the issue is resolved":
+            st.success("Great! Your learning access has been restored.")
+
+        else:
+            issue_id = st.session_state.active_issue_id
+
+        conn = get_connection()
+
+        try:
+            cursor = conn.cursor()
+
+            # Check whether a ticket already exists for this issue
+            cursor.execute(
+                "SELECT ticket_id FROM support_tickets WHERE issue_id = ?",
+                (issue_id,)
+            )
+
+            existing_ticket = cursor.fetchone()
+
+            if existing_ticket:
+                ticket_id = existing_ticket["ticket_id"]
+
+            else:
+                cursor.execute("""
+                    INSERT INTO support_tickets (issue_id)
+                    VALUES (?)
+                """, (issue_id,))
+
+                ticket_id = cursor.lastrowid
                 conn.commit()
 
-                st.session_state.active_issue_id = issue_id
-                st.session_state.diagnostic_result = result
-                st.session_state.issue_reported = True
+            st.session_state.escalation_confirmation = ticket_id
 
-                st.session_state.pop(
-                    "escalation_confirmation", None
-                )
-                st.session_state.pop(
-                    "recovery_confirmation", None
-                )
+        except Exception as e:
+            conn.rollback()
+            st.error(f"Unable to create support ticket: {e}")
 
-            except Exception as e:
-                conn.rollback()
-                st.error(f"Unable to save issue: {e}")
+        finally:
+            conn.close()
 
-            finally:
-                conn.close()
-
-    # ----------------------------------------------
-    # DISPLAY DIAGNOSTIC RESULT
-    # ----------------------------------------------
-
-    if st.session_state.get("issue_reported", False):
-
-        issue_id = st.session_state.active_issue_id
-
-        result = st.session_state.diagnostic_result
-
-        st.divider()
-
-        st.success(
-            f"Issue #{issue_id} recorded successfully."
-        )
-
-        st.subheader("Diagnostic Result")
-
-        st.info(
-            "Detected category: "
-            + result["failure_category"].replace("_", " ").title()
-        )
-
-        st.subheader("Recommended Recovery Action")
-
-        st.write(result["recommended_action"])
-
-        st.write("**Did this resolve your problem?**")
-
-        col1, col2 = st.columns(2)
-
-        # ------------------------------------------
-        # SUCCESSFUL RECOVERY
-        # ------------------------------------------
-
-        with col1:
-
-            if st.button(
-                "Yes, learning resumed",
-                type="primary"
-            ):
-
-                conn = get_connection()
-
-                try:
-
-                    conn.execute("""
-                        UPDATE issues
-                        SET status = 'recovered'
-                        WHERE issue_id = ?
-                    """, (issue_id,))
-
-                    conn.execute("""
-                        UPDATE recovery_attempts
-                        SET outcome = 'successful'
-                        WHERE issue_id = ?
-                        AND attempt_id = (
-                            SELECT MAX(attempt_id)
-                            FROM recovery_attempts
-                            WHERE issue_id = ?
-                        )
-                    """, (issue_id, issue_id))
-
-                    conn.commit()
-
-                    st.session_state.recovery_confirmation = True
-                    st.session_state.issue_reported = False
-
-                finally:
-
-                    conn.close()
-
-                st.rerun()
-
-        # ------------------------------------------
-        # FAILED RECOVERY AND ESCALATION
-        # ------------------------------------------
-
-        with col2:
-
-            if st.button("No, I still need help"):
-
-                conn = get_connection()
-
-                try:
-
-                    # Record unsuccessful recovery
-                    conn.execute("""
-                        UPDATE recovery_attempts
-                        SET outcome = 'failed'
-                        WHERE issue_id = ?
-                        AND attempt_id = (
-                            SELECT MAX(attempt_id)
-                            FROM recovery_attempts
-                            WHERE issue_id = ?
-                        )
-                    """, (issue_id, issue_id))
-
-                    # Update issue status
-                    conn.execute("""
-                        UPDATE issues
-                        SET status = 'escalated'
-                        WHERE issue_id = ?
-                    """, (issue_id,))
-
-                    # Create support ticket
-                    conn.execute("""
-                        INSERT OR IGNORE INTO support_tickets (
-                            issue_id
-                        )
-                        VALUES (?)
-                    """, (issue_id,))
-
-                    # Retrieve ticket ID
-                    ticket = conn.execute("""
-                        SELECT ticket_id
-                        FROM support_tickets
-                        WHERE issue_id = ?
-                    """, (issue_id,)).fetchone()
-
-                    conn.commit()
-
-                    st.session_state.escalation_confirmation = (
-                        ticket["ticket_id"]
-                    )
-
-                    st.session_state.issue_reported = False
-
-                except Exception:
-
-                    conn.rollback()
-                    st.error("Unable to escalate the issue.")
-
-                finally:
-
-                    conn.close()
-
-                st.rerun()
+        st.rerun()
 
 
 # --------------------------------------------------
 # 4. SUPPORT DASHBOARD
 # --------------------------------------------------
 
-elif page == "Support Dashboard":
+if page == "Support Dashboard":
 
-    st.header("Support Operations")
-
-    st.write(
-        "Monitor student issues and inspect escalated support cases."
-    )
+    st.header("Support Operations Dashboard")
+    st.write("Monitor and manage escalated student issues.")
 
     conn = get_connection()
 
     try:
-
         # Summary metrics
-        total_issues = conn.execute("""
-            SELECT COUNT(*) FROM issues
-        """).fetchone()[0]
+        cursor = conn.cursor()
 
-        escalated_issues = conn.execute("""
-            SELECT COUNT(*)
-            FROM issues
-            WHERE status = 'escalated'
-        """).fetchone()[0]
-
-        recovered_issues = conn.execute("""
-            SELECT COUNT(*)
-            FROM issues
-            WHERE status = 'recovered'
-        """).fetchone()[0]
-
-        open_tickets = conn.execute("""
-            SELECT COUNT(*)
+        cursor.execute("""
+            SELECT
+                COUNT(*) AS total_tickets,
+                SUM(CASE WHEN status = 'open' THEN 1 ELSE 0 END) AS open_tickets,
+                SUM(CASE WHEN status = 'in_progress' THEN 1 ELSE 0 END) AS in_progress_tickets,
+                SUM(CASE WHEN status = 'resolved' THEN 1 ELSE 0 END) AS resolved_tickets
             FROM support_tickets
-            WHERE status IN ('open', 'in_progress')
-        """).fetchone()[0]
+        """)
+
+        metrics = cursor.fetchone()
+
+        # Total reported issues
+        cursor.execute("SELECT COUNT(*) FROM issues")
+        total_issues = cursor.fetchone()[0]
+
+        st.subheader("Dashboard Overview")
 
         col1, col2, col3, col4 = st.columns(4)
 
         col1.metric("Total Issues", total_issues)
-        col2.metric("Escalated Issues", escalated_issues)
-        col3.metric("Recovered Issues", recovered_issues)
-        col4.metric("Open Tickets", open_tickets)
+        col2.metric("Open Tickets", metrics["open_tickets"] or 0)
+        col3.metric("In Progress", metrics["in_progress_tickets"] or 0)
+        col4.metric("Resolved", metrics["resolved_tickets"] or 0)
 
         st.divider()
 
-        # Issue and ticket details
-        st.subheader("Support Case Management")
-
-        records = conn.execute("""
+        # Fetch support ticket details
+        cursor.execute("""
             SELECT
-                i.issue_id,
                 t.ticket_id,
                 i.student_id,
                 i.course_id,
@@ -437,170 +469,145 @@ elif page == "Support Dashboard":
                 i.description,
                 d.failure_category,
                 d.device,
-                d.os_version,
-                d.app_version,
-                d.network_type,
-                i.status AS issue_status,
-                t.status AS ticket_status,
+                t.status,
                 t.resolution_note,
-                t.resolved_at,
-                i.created_at
-            FROM issues i
-            JOIN diagnostics d
-                ON i.issue_id = d.issue_id
-            LEFT JOIN support_tickets t
-                ON i.issue_id = t.issue_id
-            ORDER BY i.created_at DESC
-        """).fetchall()
+                t.created_at
+            FROM support_tickets t
+            JOIN issues i ON t.issue_id = i.issue_id
+            LEFT JOIN diagnostics d ON i.issue_id = d.issue_id
+            ORDER BY t.created_at DESC
+        """)
 
-        if records:
+        tickets = cursor.fetchall()
 
-            df = pd.DataFrame(
-                [dict(row) for row in records]
-            )
+        st.subheader("Escalated Support Tickets")
+
+        if tickets:
+
+            ticket_data = [
+                {
+                    "Ticket ID": f"#{row['ticket_id']}",
+                    "Student ID": row["student_id"],
+                    "Course": row["course_id"],
+                    "Lecture": row["lecture_id"],
+                    "Issue": row["issue_type"],
+                    "Diagnostic Category": row["failure_category"],
+                    "Device": row["device"],
+                    "Status": row["status"],
+                    "Created At": row["created_at"]
+                }
+                for row in tickets
+            ]
 
             st.dataframe(
-                df,
+                pd.DataFrame(ticket_data),
                 use_container_width=True,
                 hide_index=True
             )
 
-            st.subheader("Inspect a Support Case")
-        
-            ticket_records = [
-                    dict(row) for row in records
-                    if row["ticket_id"] is not None
-                ]
+            st.divider()
 
-            if ticket_records:
-                selected_ticket = st.selectbox(
-                    "Select Ticket",
-                    [row["ticket_id"] for row in ticket_records]
-                        )
+            # Ticket management
+            st.subheader("Manage Support Ticket")
 
-                selected = next(
-                        row for row in ticket_records
-                        if row["ticket_id"] == selected_ticket
+            ticket_options = {
+                f"#{row['ticket_id']} — {row['student_id']} — {row['status']}":
+                row["ticket_id"]
+                for row in tickets
+            }
+
+            with st.form("update_ticket_form"):
+
+                selected_label = st.selectbox(
+                    "Select a support ticket",
+                    list(ticket_options.keys())
+                )
+
+                selected_id = ticket_options[selected_label]
+
+                selected_ticket = next(
+                    row for row in tickets
+                    if row["ticket_id"] == selected_id
+                )
+
+                status_options = ["open", "in_progress", "resolved"]
+
+                current_status = selected_ticket["status"]
+
+                new_status = st.selectbox(
+                    "Update ticket status",
+                    status_options,
+                    index=status_options.index(current_status)
+                )
+
+                resolution_note = st.text_area(
+                    "Resolution note",
+                    value=selected_ticket["resolution_note"] or "",
+                    placeholder="Describe the action taken to resolve this issue..."
+                )
+
+                update_ticket = st.form_submit_button(
+                    "Save Ticket Update",
+                    type="primary",
+                    use_container_width=True
+                )
+
+            if update_ticket:
+
+                if new_status == "resolved" and not resolution_note.strip():
+                    st.error(
+                        "A resolution note is mandatory before resolving a ticket."
                     )
 
-                st.write(f"**Student:** {selected['student_id']}")
-                st.write(f"**Failure:** {selected['failure_category']}")
-                st.write(f"**Device:** {selected['device']}")
-                st.caption("OS version, app version and network details were not captured in this prototype.")
-                st.write(f"**Issue Type:** {selected['issue_type']}")
-                st.write(f"**Reported Problem:** {selected['description']}")
+                else:
+                    try:
+                        cursor.execute("""
+                            UPDATE support_tickets
+                            SET
+                                status = ?,
+                                resolution_note = ?,
+                                resolved_at = CASE
+                                    WHEN ? = 'resolved' THEN CURRENT_TIMESTAMP
+                                    ELSE NULL
+                                END
+                            WHERE ticket_id = ?
+                        """, (
+                            new_status,
+                            resolution_note.strip(),
+                            new_status,
+                            selected_id
+                        ))
 
-                st.write(f"**Current Ticket Status:** {selected['ticket_status']}")
+                        cursor.execute("""
+                            UPDATE issues
+                            SET status = ?
+                            WHERE issue_id = (
+                                SELECT issue_id
+                                FROM support_tickets
+                                WHERE ticket_id = ?
+                            )
+                        """, (new_status, selected_id))
 
-                st.divider()
+                        conn.commit()
 
-                st.subheader("Update Support Ticket")
-
-                status_options = [
-                        "open",
-                        "in_progress",
-                        "resolved"
-                    ]
-
-                current_status = selected["ticket_status"]
-
-                with st.form("update_ticket_form"):
-
-                        new_status = st.selectbox(
-                            "Ticket Status",
-                            status_options,
-                            index=status_options.index(current_status)
+                        st.success(
+                            f"Ticket #{selected_id} updated successfully."
                         )
 
-                        resolution_note = st.text_area(
-                            "Resolution Note",
-                            value=selected["resolution_note"] or "",
-                            placeholder="Describe the action taken to resolve the issue."
-                        )
+                        st.rerun()
 
-                        save_ticket = st.form_submit_button(
-                            "Save Ticket Update",
-                            type="primary"
-                        )
-
-                        if save_ticket:
-
-                            if new_status == "resolved" and not resolution_note.strip():
-
-                                st.error(
-                                    "A resolution note is mandatory before resolving a ticket."
-                                )
-
-                            else:
-
-                                update_conn = get_connection()
-
-                                try:
-
-                                    update_conn.execute("""
-                                        UPDATE support_tickets
-                                        SET
-                                            status = ?,
-                                            resolution_note = ?,
-                                            resolved_at = CASE
-                                                WHEN ? = 'resolved'
-                                                THEN CURRENT_TIMESTAMP
-                                                ELSE NULL
-                                            END
-                                        WHERE ticket_id = ?
-                                    """, (
-                                        new_status,
-                                        resolution_note.strip(),
-                                        new_status,
-                                        selected_ticket
-                                    ))
-
-                                    issue_status = (
-                                        "resolved"
-                                        if new_status == "resolved"
-                                        else "escalated"
-                                    )
-
-                                    update_conn.execute("""
-                                        UPDATE issues
-                                        SET status = ?
-                                        WHERE issue_id = ?
-                                    """, (
-                                        issue_status,
-                                        selected["issue_id"]
-                                    ))
-
-                                    update_conn.commit()
-
-                                    st.success("Support ticket updated successfully.")
-                                    st.rerun()
-
-                                except Exception as e:
-
-                                    update_conn.rollback()
-                                    st.error(f"Unable to update ticket: {e}")
-
-                                finally:
-
-                                    update_conn.close()
-
-                if selected["resolution_note"]:
-                    st.write("**Previous Resolution Note:**")
-                    st.info(selected["resolution_note"])
-
-                if selected["resolved_at"]:
-                    st.write(
-                        f"**Resolved At:** {selected['resolved_at']}"
-                    )
-
-            else:
-
-                st.info("No escalated support tickets yet.")
+                    except Exception as e:
+                        conn.rollback()
+                        st.error(f"Unable to update ticket: {e}")
 
         else:
+            st.info(
+                "No support tickets have been raised yet. "
+                "Escalated student issues will appear here."
+            )
 
-            st.info("No student issues have been reported yet.")
+    except Exception as e:
+        st.error(f"Unable to load support dashboard: {e}")
 
     finally:
-
         conn.close()
