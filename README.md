@@ -1,5 +1,6 @@
 
 # Learning Continuity & Reliability Platform
+[ Live Demo](https://learning-continuity-platform2026.streamlit.app/)
 
 An independent EdTech prototype built to help students recover from recorded lecture playback and download issues, while giving support teams better context to resolve them.
 
