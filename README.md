@@ -12,6 +12,7 @@ I built this prototype to make that recovery process simpler.
 
 ## How It Works
 
+```mermaid
 flowchart TD
     A["Student reports an issue"] --> B["Issue details captured"]
     B --> C["Rule-based diagnostic engine"]
@@ -24,6 +25,8 @@ flowchart TD
     G --> H["Support dashboard"]
     H --> I["Track ticket and record resolution"]
     I --> J["Ticket resolved and case closed"]
+```
+
     
 1. Students report a playback or download issue.
 2. The app collects relevant details such as student ID, course, lecture and device information.
