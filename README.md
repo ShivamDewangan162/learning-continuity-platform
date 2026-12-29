@@ -14,17 +14,15 @@ I built this prototype to make that recovery process simpler.
 
 ```mermaid
 flowchart TD
-    A["Student reports an issue"] --> B["Issue details captured"]
-    B --> C["Rule-based diagnostic engine"]
-    C --> D["Guided recovery recommendation"]
-    D --> E{"Issue resolved?"}
-
-    E -->|Yes| F["Learning access restored"]
-    E -->|No| G["Escalate to support"]
-
-    G --> H["Support dashboard"]
-    H --> I["Track ticket and record resolution"]
-    I --> J["Ticket resolved and case closed"]
+    A[Student reports an issue] --> B[Issue details captured]
+    B --> C[Rule based diagnostic engine]
+    C --> D[Guided recovery recommendation]
+    D --> E{Issue resolved?}
+    E -->|Yes| F[Learning access restored]
+    E -->|No| G[Escalate to support]
+    G --> H[Support dashboard]
+    H --> I[Track ticket and record resolution]
+    I --> J[Ticket resolved and case closed]
 ```
 
     
