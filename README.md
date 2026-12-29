@@ -13,11 +13,11 @@ I built this prototype to make that recovery process simpler.
 ## How It Works
 
 1. Students report a playback or download issue.
-2. The app collects relevant details such as device, app version and network.
+2. The app collects relevant details such as student_id, course, lecture and device details.
 3. A rule-based diagnostic engine identifies the likely failure category.
-4. Students receive a suggested recovery step.
+4. Students receive a guided recovery recommendation based on the reported issue and diagnostic results.
 5. If the issue persists, it is sent to the support dashboard with diagnostic details.
-6. Support teams can track the case and record its resolution.
+6. Support teams can track the case, review escalated, update ticket status and record its resolution.
 
 ## Key Features
 
