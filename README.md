@@ -12,29 +12,17 @@ I built this prototype to make that recovery process simpler.
 
 ## How It Works
 
-## How It Works
-
-```mermaid
 flowchart TD
-    subgraph Student["Student Portal (Self-Service)"]
-        A["1. Report playback or download issue<br/>(Device, app version, network)"] --> B["2. Rule-based diagnostic engine<br/>(5 failure categories)"]
-        B --> C["3. Guided recovery step"]
-        C --> D{"Issue resolved?"}
-        D -->|Yes| E["North Star: Self-service recovery confirmed"]
-    end
-
-    subgraph Support["Support Operations (Guardrail)"]
-        D -->|No| F["4. Escalate with diagnostic context"]
-        F --> G["5. Support dashboard triage"]
-        G --> H["6. Record resolution notes & close case"]
-    end
-
-    style E fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:2px
-    style D fill:#eff6ff,stroke:#3b82f6,color:#1d4ed8,stroke-width:2px
-```
-
-
-
+    A["Student reports an issue"] --> B["Issue details captured"]
+    B --> C["Rule-based diagnostic engine"]
+    C --> D["Recovery recommendation"]
+    D --> E{"Issue resolved?"}
+    E -->|Yes| F["Learning access restored"]
+    E -->|No| G["Escalate to support"]
+    G --> H["Support dashboard"]
+    H --> I["Track ticket and record resolution"]
+    I --> J["Issue resolved and case closed"]
+    
 1. Students report a playback or download issue.
 2. The app collects relevant details such as student ID, course, lecture and device information.
 3. A rule-based diagnostic engine identifies the likely failure category.
