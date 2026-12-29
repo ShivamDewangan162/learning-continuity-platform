@@ -7,7 +7,7 @@ def version_tuple(version):
         return (0,)
 
 
-def diagnose_issue(issue_type, diagnostics):
+def diagnose_issue(issue_type, diagnostics, issue_description=None):
     """
     Diagnose a learning access issue using simulated
     diagnostic information.
@@ -59,7 +59,17 @@ def diagnose_issue(issue_type, diagnostics):
             )
         }
 
-    # Rule 5: Generic failure
+    # Rule 5: Symptom-specific recovery guidance
+    if issue_description == "Video keeps buffering":
+        return {
+            "failure_category": "unclassified_failure",
+            "recommended_action": (
+                "Check your internet connection, restart playback, "
+                "and try again. If buffering continues, contact support."
+            )
+        }
+
+    # Rule 6: Generic failure
     return {
         "failure_category": "unclassified_failure",
         "recommended_action": (

@@ -96,70 +96,31 @@ if page == "Student Portal":
             value="LECT001"
         )
 
-        issue_type = st.selectbox(
+        issue_options = {
+            "Video is not playing": "playback",
+            "Video keeps buffering": "playback",
+            "Download failed": "download",
+            "Downloaded lecture is not opening": "download",
+            "Audio or video quality issue": "playback",
+            "Other": "other"
+        }
+
+        issue_description = st.selectbox(
             "What went wrong?",
-            ["playback", "download"],
-            format_func=lambda x: (
-                "Lecture is not playing"
-                if x == "playback"
-                else "Downloaded lecture is not working"
-            )
+            list(issue_options.keys())
         )
+
+        issue_type = issue_options[issue_description]
 
         description = st.text_area(
-            "Describe the problem (optional)"
+            "Additional details (optional)"
         )
-
-        # ------------------------------------------
-        # DEVICE INFORMATION
-        # ------------------------------------------
 
         st.subheader("2. Device Information")
 
         device = st.selectbox(
-            "Device",
-            [
-                "Android Phone",
-                "iPhone",
-                "Windows Laptop",
-                "MacBook",
-                "iPad",
-                "Other"
-            ]
-        )
-
-        os_version = st.text_input(
-            "Operating System Version",
-            value="Android 15"
-        )
-
-        app_version = st.text_input(
-            "Application Version",
-            value="1.0.0"
-        )
-
-        network_type = st.selectbox(
-            "Network",
-            ["Wi-Fi", "Mobile Data", "Offline"]
-        )
-
-        # ------------------------------------------
-        # DIAGNOSTIC INFORMATION
-        # ------------------------------------------
-
-        st.subheader("3. Diagnostic Information")
-
-        storage_low = st.checkbox(
-            "Device storage is running low"
-        )
-
-        network_stable = st.checkbox(
-            "Network connection is stable",
-            value=True
-        )
-
-        download_complete = st.checkbox(
-            "Download completed successfully"
+            "Device platform",
+            ["Android", "iOS", "Windows", "macOS", "Other"]
         )
 
         submitted = st.form_submit_button(
@@ -170,7 +131,6 @@ if page == "Student Portal":
     # ----------------------------------------------
     # PROCESS SUBMISSION
     # ----------------------------------------------
-
     if submitted:
 
         if (
@@ -182,34 +142,28 @@ if page == "Student Portal":
                 "Student ID, Course ID and Lecture ID are required."
             )
 
-        elif not os_version.strip() or not app_version.strip():
-
-            st.error(
-                "Operating System Version and Application Version are required."
-            )
-
         else:
 
+            # Simulated diagnostic signals for this prototype.
+            # These are not collected from the student's device.
             diagnostic_input = {
-                "storage_low": storage_low,
-                "network_stable": network_stable,
-                "app_version": app_version,
+                "storage_low": False,
+                "network_stable": True,
+                "app_version": "1.0.0",
                 "minimum_app_version": "1.0.0",
-                "download_complete": download_complete
+                "download_complete": issue_type != "download"
             }
 
             result = diagnose_issue(
-                issue_type,
-                diagnostic_input
+                 issue_type,
+                diagnostic_input,
+                issue_description
             )
-
             conn = get_connection()
 
             try:
-
                 cursor = conn.cursor()
 
-                # Create issue
                 cursor.execute("""
                     INSERT INTO issues (
                         student_id,
@@ -224,12 +178,11 @@ if page == "Student Portal":
                     course_id.strip(),
                     lecture_id.strip(),
                     issue_type,
-                    description.strip()
+                    f"{issue_description}. {description.strip()}".strip()
                 ))
 
                 issue_id = cursor.lastrowid
 
-                # Save diagnostics
                 cursor.execute("""
                     INSERT INTO diagnostics (
                         issue_id,
@@ -243,13 +196,12 @@ if page == "Student Portal":
                 """, (
                     issue_id,
                     device,
-                    os_version.strip(),
-                    app_version.strip(),
-                    network_type,
+                    "Not captured",
+                    "Not captured",
+                    "Not captured",
                     result["failure_category"]
                 ))
 
-                # Save recovery recommendation
                 cursor.execute("""
                     INSERT INTO recovery_attempts (
                         issue_id,
@@ -269,7 +221,6 @@ if page == "Student Portal":
                 st.session_state.diagnostic_result = result
                 st.session_state.issue_reported = True
 
-                # Clear previous confirmations
                 st.session_state.pop(
                     "escalation_confirmation", None
                 )
@@ -278,12 +229,10 @@ if page == "Student Portal":
                 )
 
             except Exception as e:
-
                 conn.rollback()
                 st.error(f"Unable to save issue: {e}")
 
             finally:
-
                 conn.close()
 
     # ----------------------------------------------
@@ -485,6 +434,7 @@ elif page == "Support Dashboard":
                 i.course_id,
                 i.lecture_id,
                 i.issue_type,
+                i.description,
                 d.failure_category,
                 d.device,
                 d.os_version,
@@ -536,10 +486,9 @@ elif page == "Support Dashboard":
                 st.write(f"**Student:** {selected['student_id']}")
                 st.write(f"**Failure:** {selected['failure_category']}")
                 st.write(f"**Device:** {selected['device']}")
-                st.write(f"**Operating System:** {selected['os_version']}")
-                st.write(f"**Application Version:** {selected['app_version']}")
-                st.write(f"**Network:** {selected['network_type']}")
+                st.caption("OS version, app version and network details were not captured in this prototype.")
                 st.write(f"**Issue Type:** {selected['issue_type']}")
+                st.write(f"**Reported Problem:** {selected['description']}")
 
                 st.write(f"**Current Ticket Status:** {selected['ticket_status']}")
 
